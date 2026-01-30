@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<!--
+(c) Cesium72 (Caden O'Kellylee) 2025
+
+This page is clumped into one file in order to be
+viewed from an iframe in srcdoc mode
+
+This page is an embedded app for the Cesium website
+and will not run properly in a normal browser.
+-->
+<html>
+    <head>
+        <meta charset="UTF-8"/>
+        <style>
+            :root {
+                --grad:\cscolor;
+            }
+            * {
+                color:white;
+                font-family:monospace;
+                font-weight:50;
+                outline:none;
+                box-sizing:border-box;
+                margin:0;
+                padding:0;
+                text-align:center;
+            }
+            .card {
+                width:75vw;
+                margin:15px auto;
+                border-radius:10px;
+                padding:4px;
+                cursor:pointer;
+                transition:scale .25s ease-out;
+                background-color:#5555;
+            }
+            .card:hover {
+                scale:1.1;
+            }
+            .tab {
+                display:none;
+            }
+            hr {
+                width:40%;
+                margin:10px auto;
+                border:1px solid white;
+            }
+            #preview {
+                background-color:white;
+                width:50vw;
+                height:90vh;
+                position:absolute;
+                right:0px;
+                bottom:0px;
+            }
+            #code {
+                text-align:left;
+                width:50vw;
+                height:90vh;
+                position:absolute;
+                left:0px;
+                top:10vh;
+                resize:none;
+                border:1px solid white;
+                padding:2px;
+                background-color:black;
+            }
+            #header {
+                position:absolute;
+                top:0px;
+                left:0px;
+                height:10vh;
+                width:100vw;
+            }
+            #header button {
+                margin:2px 4px;
+                padding:3px;
+                cursor:pointer;
+                border-radius:4px;
+                background-color:#5555;
+                border:none;
+            }
+            #manage button, #manage input, #manage textarea, #manage select, #manage select option {
+                padding:2px;
+                outline:none;
+                width:40vw;
+                margin:5px;
+                border-radius:5px;
+                background-color:#5555;
+                border:none;
+            }
+            #manage select option:checked {
+                border:1px solid white;
+            }
+            #manage select option {
+                color:black;
+            }
+            #manage input {
+                background-clip:text;
+                -webkit-background-clip:text;
+                border:1px solid white;
+            }
+            #manage textarea {
+                height:400px;
+                resize:none;
+            }
+            #manage button {
+                cursor:pointer;
+            }
+            #image {
+                width:40vw;
+                background-color:#5555;
+            }
+            #bg {
+                width:100vw;
+                height:100vh;
+                background-image:var(--grad);
+                position:fixed;
+                top:0;
+                left:0;
+                z-index:-1;
+            }
+
+            .titlebox {
+                margin:15px auto;
+                padding:4px;
+                display:inline;
+            }
+
+            .titlebox .card {
+                width:60vw;
+                display:block;
+                float:left;
+                height:4em;
+                display:grid;
+                place-items:center;
+            }
+
+            .titlebox h3 {
+                display:inline;
+            }
+
+            .titlebox .card.manage {
+                clear:none;
+                width:10vw;
+                float:right;
+            }
+
+            .titlebox img {
+                display:inline;
+                height:4em;
+            }
+
+            #manageprojects {
+                width:72vw;
+                margin-left:14vw;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="bg"></div>
+        <div class="tab"id="select"style="display:block;">
+            <h1>Cesium Programming</h1>
+            <div class="card"onclick="create();"><h3>Create a new Project...</h3></div>
+            <h2>...or Choose a Project to Open:</h2>
+            <div class="card"onclick="loadProjects()">Refresh projects</div>
+            <div id="manageprojects"></div>
+        </div>
+        <div class="tab"id="workspace">
+            <textarea id="code"spellcheck="false"></textarea>
+            <iframe id="preview"></iframe>
+            <div id="header">Project | <span id="projectname"></span><br/><button onclick="run();">Run</button><button onclick="save();">Save</button><button onclick="saveAndExit()">Save & Exit</button><button ondblclick="exit();">Exit <i>Without</i> Saving (double click)</button></div>
+        </div>
+        <div class="tab"id="manage">
+            <h1>Cesium Programming</h1>
+            <h2>Project Settings</h2>
+            <div class="card"onclick="exit()"><h3>Return to Home Page</h3></div>
+            <label for="name">Project Name:</label><br/>
+            <input id="name" placeholder="Name"/><br/>
+            <label for="price">Price on App Store (0 for free)</label><br/><!--Continue here-->
+            <input id="price" placeholder="Price"onchange="updatePrice(this);"/><br/>
+            <label for="description">Project Description:</label><br/>
+            <textarea id="description"placeholder="Description"></textarea><br/>
+            <label for="img">Select an image:</label><br/>
+            <select id="img" onchange="updateImg()">
+                <option value="code">Curly Braces</option>
+                <option value="add">Plus Sign</option>
+                <option value="chat">Chat Icon</option>
+                <option value="gear"selected>Big Gear</option>
+                <option value="gaming">Video Game Controller</option>
+            </select><br/>
+            <img id="image"/>
+            <hr/>
+            <button onclick="saveManage();">Save Changes</button><hr/>
+            <label for="deploy">Toggle Whether your Project is Deployed on the App Store<br/>Warning: removing your project from the app store will prohibit current users from using your app!</label><hr/>
+            <button id="deploy"onclick="toggleDeploy()"></button><br/>
+            <p>DELETE PROJECT<br/>This will remove your project from the app store and your own personal projects<br/>Your code is gone, and can <i>never</i> be restored<br/>Really think hard about this<br/>PLEASE BE CERTAIN<br/>...<br/>Enter "dELeTe" into the box below and double click "delete"<br/>There is no going back</p>
+            <input id="confirmdel" placeholder="CapITaLizaTiOn mAtTErs!"/><br/>
+            <button ondblclick="del();">DELETE PROJECT</button>
+        </div>
+            <script>
+            const htmlHandle = input => input.split("&").join("&amp;").split("<").join("&lt;").split("@").join("&commat;");
+            const csInfo = \csinfo;
+            console.log(csInfo);
+            const fetchText = async url => await (await fetch(csInfo.href + url, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Uuuuuuwwwuuuuu!",
+                }),
+                })).text();
+            const fetchJSON = async url => await (await fetch(csInfo.href + url, {
+                method: "get",
+                headers: new Headers({
+                "ngrok-skip-browser-warning": "67",
+                }),
+            })).json();
+            const getImgURL = async url => URL.createObjectURL(await (await fetch(csInfo.href + url, {
+                method: "get",
+                headers: new Headers({
+                "ngrok-skip-browser-warning": "D1ld0",
+                }),
+            })).blob());
+            const exit = () => showTab("select");
+            const updateDeploy = proj => document.getElementById("deploy").innerHTML = projects[proj].deploy ? "Deployed on app store<br/>Click to remove from app store" : "Not currently deployed<br/>Click to publish to app store";
+            const updateImg = async () => document.getElementById("image").src = await getImgURL("icon/" + document.getElementById("img").value);
+            const initProjects = async () => {
+                document.getElementById("manageprojects").innerHTML = "";
+                let gear = await getImgURL("icon/gear");
+                for(i in projects) {
+                    document.getElementById("manageprojects").innerHTML += `<hr/><div class="titlebox"><div class="card"onclick="edit('${i}')"><h3>${htmlHandle(projects[i].name)}</h3></div><div class="card manage"onclick="manage('${i}')"><img src="${gear}"/></div></div>`;
+                }
+            }
+            const saveAndExit = async () => {(await save()) && exit()}
+
+            var projects = null;
+            async function loadProjects() {
+                try {
+                    projects = await fetchJSON(`programming/${csInfo.session}/projects`);
+                    initProjects();
+                } catch {alert("Failed to load your projects.")}
+            }
+
+            loadProjects();
+
+            var cur = "";
+
+            function showTab(tab) {
+                for(var i of document.querySelectorAll(".tab"))
+                    i.style = "";
+                document.getElementById(tab).style = "display:block;";
+            }
+
+            function manage(project) {
+                for(var i of ["name","description","img","price"])
+                    document.getElementById(i).value = projects[project][i];
+                updateDeploy(project);
+                document.getElementById("image").src="icon/" + projects[project].img;
+                cur = project;
+                showTab("manage");
+            }
+
+            async function del() {
+                try {
+                    if(document.getElementById("confirmdel").value == "dELeTe") {
+                        let res = await fetchText(`programming/${csInfo.session}/delete/${cur}`);
+                        if(res != "success")
+                            null.makeAnError();
+                        delete projects[cur];
+                        initProjects();
+                        exit();
+                    }
+                } catch {alert("Failed to delete this project. Please try again.")}
+                document.getElementById("confirmdel").value = "";
+            }
+
+            async function toggleDeploy() {
+                try {
+                    let res = await fetchText(`programming/${csInfo.session}/deploy/${cur}`);
+                    if(res != "deploy" && res != "private")
+                        null.makeAnError();
+                    projects[cur].deploy = res == "deploy";
+                    updateDeploy(cur);
+                } catch {alert("Failed to deploy/undeploy this app");}
+            }
+
+            async function saveManage() {
+                if(document.getElementById("name").value.length > 30)
+                    return alert("Project names must be no more than 30 characters.");
+                if(document.getElementById("description").value.length > 1000)
+                    return alert("Project descriptions must be no more than 1000 characters.");
+                try {
+                    let res = await fetchText(`programming/${csInfo.session}/savemanage/${cur}/${encodeURIComponent(document.getElementById("name").value)}/${encodeURIComponent(document.getElementById("description").value)}/${encodeURIComponent(document.getElementById("img").value)}/${document.getElementById("price").value}`);
+                    if(res != "success")
+                        null.makeAnError();
+                    projects[cur].name = document.getElementById("name").value;
+                    projects[cur].description = document.getElementById("description").value;
+                    projects[cur].img = document.getElementById("img").value;
+                    initProjects();
+                    exit();
+                } catch {alert("Failed to save your settings. Please try again");}
+            }
+
+            function edit(project) {
+                document.getElementById("code").value = projects[project].code;
+                document.getElementById("preview").srcdoc = projects[project].code;
+                document.getElementById("projectname").textContent = projects[project].name;
+                cur = project;
+                showTab("workspace");
+            }
+
+            function run() {
+                document.getElementById("preview").srcdoc = document.getElementById("code").value;
+            }
+            
+            async function save() {
+                if(document.getElementById("code").value.length >= 180000)
+                    return alert("Max size for a program is 180,000 characters. Please shorten your program") && false;
+                try {
+                    var res = await (await fetch(`${csInfo.href}programming/${csInfo.session}/save/${cur}`, {
+                        "method":"POST",
+                        "body":document.getElementById("code").value,
+                        "headers": new Headers({
+                        "ngrok-skip-browser-warning": "Uuuuuuwwwuuuuu!",
+                        "Content-type": "text/html"
+                    })
+                    })).text();
+                    console.log(res);
+                    if(res != "success")
+                        return alert("Failed to save this program. Please try again.") && false;
+                    projects[cur].code = document.getElementById("code").value;
+                    return true;
+                } catch {return alert("An error occurred while saving this program. Please try again.") && false;}
+            }
+
+            async function create() {
+                try {
+                    let k = await fetchText(`programming/${csInfo.session}/new`);
+                    if(k.length != 6)
+                            return alert(k == "too_many" ? "You have too many projects. Sorry! You'll have to delete one to create a new one." : "Failed to create a new program. Please try again.");
+                    projects[k] = {
+                        "name": "Hello, World!",
+                        "code":"<h3>Hello, World!</h3>",
+                        "description":"My first project!",
+                        "deploy":false,
+                        "approval":0,
+                        "img":"code",
+                        "price":0
+                    };
+                    manage(k);
+                    initProjects();
+                    showTab("manage");
+                } catch {
+                    alert("Failed to create a new program. Please try again.");
+                }
+            }
+
+            function updatePrice(e) {
+                e.value = (isNaN(parseInt(e.value)) ? 0 : Math.max(0, Math.min(parseInt(e.value), 400)));
+            }
+        </script>
+    </body>
+</html>

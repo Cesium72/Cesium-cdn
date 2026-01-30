@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!--
+(C) Cesium72 (Caden O'Kellylee), 2025
+
+Note that the whole page is clumped into one file 
+solely so that it can be viewed from a file
+on a chromebook without external sources.
+
+This page is not intended for use by most end users
+and exists purely for admistration purposes.
+-->
+<html>
+<head>
+    <title>Cesium | Admin Panel</title>
+    <meta charset="UTF-8"/>
+    <style>
+        * {
+            background-color:black;
+            color:limegreen;
+            font-family:monospace;
+        }
+
+        input, button, hr {
+            border:1px solid limegreen;
+            outline:none;
+        }
+
+        hr {
+            width:50vw;
+            float:left;
+        }
+        
+        #users {
+            border: 1px solid limegreen;
+            border-collapse: collapse;
+        }
+        
+        #users td, #users th {
+            padding: 10px;
+            border: 1px solid limegreen;
+        }
+
+        button {
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cesium</h1>
+    <h2>Admin Panel</h2><hr/><br/>
+    <div id="loginbox">
+        <br/>Enter password: <input type="password"id="pass"/><br/>
+        <button onclick="login();">Submit</button>
+    </div>
+    <div id="stuff"style="display:none;">
+        <hr/><br/><h2>Issue Management</h2>
+        <p id="issueP">Loading...</p>
+        <button onclick="approveIssue();">Dismiss</button> <button id="ban4issue">Ban User</button>
+        <br/><hr/><br/><h2>Raw Ban</h2>
+        <input id="banbox"/><br/>
+        <button onclick="banUsr('ban')">Ban</button> <button onclick="banUsr('unban')">Lift Ban</button>
+        <br/><hr/><br/><h2>Username Approval</h2>
+        <p id="userP"></p>
+        <button onclick="approveUsr();">Approve</button> <button onclick="denyUsr();">Ban User</button>
+        <br/><hr/><br/><h2>Money giver</h2>
+        <label for="givebox">Recipient: </label><input id="givebox"/><br/><label for="qty">Quantity: </label><input id="qty"/><br><button onclick="money(1)">GIVE</button> <button onclick="money(-1)">TAKE</button>
+        <br/><hr/><br/><h2>Bio Approval</h2>
+        <p id="bioP"></p>
+        <button onclick="approveBio();">Approve</button> <button onclick="denyBio();">Ban User</button>
+        <br/><hr/><br/><h2>Users</h2>
+        <table id="users">
+            <thead>
+            <tr><th>Username</th><th>IP</th><th>Login Time</th><th>Controls</th></tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+        <br/><hr/><br/>
+        <h2>Download the big Dump💩</h2>
+        <a download="data.json" id="dump">Click me</a>
+        <br/><hr/><br/>
+        <h2>Force Cache</h2>
+        <button onclick="forceCache();">forceCache();</button>
+    </div>
+    <script>
+        //location.replace("https://rickrollwebsite.univer.se/secret");
+        const link = "http://localhost:7200/";
+        var password = "";
+        var curUsr = "";
+        var curUsr2 = "";
+        
+        async function login(pass) {
+            password = pass || document.getElementById("pass").value;
+            document.getElementById("pass").value = "";
+            try {
+                var res = await (await fetch(link + "panel/login/" + password)).text();
+                if(res == "success") {
+                    document.getElementById("loginbox").innerHTML = "Login successful<br><button onclick=\"signout();\">Signout</button>";
+                    document.getElementById("stuff").style.display = "block";
+                    loadNextIssue();
+                    loadNextUser();
+                    loadNextBio();
+                    loadUsers();
+                    document.getElementById("dump").href = "/panel/dump/" + password;
+                    localStorage.adminPassword = password;
+                } else alert("Bad password");
+            } catch {alert("An error occurred signing in");}
+        }
+
+        async function loadNextIssue() {
+            try {
+                var res = await (await fetch(link + "panel/nxtissue/" + password)).json();
+                if(!res.success)
+                    return alert("Couldn't get next issue");
+                document.getElementById("issueP").textContent = res.exists ? res.data.content : "[No more issues]";
+                document.getElementById("ban4issue").setAttribute("onclick", res.exists ? `ban("${res.data.author}");approveIssue();` : "");
+            } catch {alert("An error occurred getting next issue");}
+        }
+
+        async function approveIssue() {
+            try {
+                var res = await (await fetch(link + "panel/issuegood/" + password)).text();
+                if(res != "success")
+                    return alert("Couldn't approve issue");
+                loadNextIssue();
+            } catch {alert("An error occurred approving the issue");}
+        }
+
+        async function ban(user, mode) {
+            try {
+                var res = await (await fetch(link + "panel/ban/" + password + "/" + user + "/" + mode)).text();
+                if(res != "success")
+                    return alert(`Failed to ${mode} this user`);
+                //alert(`User ${mode}ned successfully`);
+            } catch {alert("An error occurred (un)banning this user");}
+        }
+
+        function banUsr(mode, user) {
+            ban((user == null || user == undefined) ? document.getElementById("banbox").value : user, mode);
+            document.getElementById("banbox").value = "";
+            
+            if (user) {
+                loadUsers();
+            }
+        }
+
+        async function loadNextUser() {
+            try {
+                var res = await (await fetch(link + "panel/nxtuser/" + password)).json();
+                if(!res.success)
+                    return alert("Couldn't get next username.")
+                //if(res.nomore)
+                    //return alert("No more usernames to load.");
+                curUsr = res.data;
+                document.getElementById("userP").textContent = res.data || "[No more users]";
+            } catch {alert("An error occurred getting the next username");}
+        }
+
+        async function approveUsr() {
+            try {
+                var res = await (await fetch(link + "panel/approveusr/" + password + "/" + curUsr)).text();
+                if(res != "success")
+                    return alert("Couldn't approve username");
+                res = await (await fetch(link + "panel/nxtuser/" + password)).json();
+                if(!res.success)
+                    return alert("Couldn't get next username.");
+                //if(res.nomore)
+                    //return alert("No more usernames to load.");
+                curUsr = res.data;
+                document.getElementById("userP").textContent = res.data || "[No more users]";
+            } catch {alert("An error occurred approving the username");}
+        }
+
+        async function denyUsr() {
+            await ban(curUsr,"ban");
+            loadNextUser();
+        }
+
+        async function loadNextBio() {
+            try {
+                var res = await (await fetch(link + "panel/nxtbio/" + password)).json();
+                console.log(res);
+                if(!res.success)
+                    return alert("Couldn't get next bio.")
+                // if(res.nomore)
+                //     return alert("No more bios to load.");
+                curUsr2 = res.author;
+                document.getElementById("bioP").textContent = res.data;
+            } catch {alert("An error occurred getting the next bio");}
+        }
+
+        async function approveBio() {
+            try {
+                var res = await (await fetch(link + "panel/approvebio/" + password + "/" + curUsr2)).text();
+                if(res != "success")
+                    return alert("Couldn't approve bio");
+                res = await (await fetch(link + "panel/nxtbio/" + password)).json();
+                if(!res.success)
+                    return alert("Couldn't get next bio.");
+                curUsr2 = res.author;
+                document.getElementById("bioP").textContent = res.data;
+            } catch {alert("An error occurred approving the bio");}
+        }
+
+        async function denyBio() {
+            await ban(curUsr2,"ban");
+            loadNextBio();
+        }
+
+        async function money(mode) {
+            var qty = document.getElementById("qty").value;
+            var person = document.getElementById("givebox").value;
+            qty = mode * qty;
+            var res = await fetch(link + "panel/generatemoney/" + encodeURIComponent(password) + "/" + encodeURIComponent(person) + "/" + qty);
+            var j = await res.json();
+
+            console.log(j);
+        }
+
+        async function loadUsers() {
+            document.getElementById("users").querySelector("tbody").innerHTML = "";
+            var res = await fetch(link + "social/"+encodeURIComponent(password)+"/users");
+            console.log(res);
+            var data = await res.json();
+            console.log(data);
+            data.data.forEach(e => {
+                var elem = document.createElement("tr");
+
+                var td1 = document.createElement("td");
+                elem.appendChild(td1);
+
+                var td2 = document.createElement("td");
+                elem.appendChild(td2);
+
+                var td3 = document.createElement("td");
+                elem.appendChild(td3);
+
+                var td4 = document.createElement("td");
+                elem.appendChild(td4);
+
+                td1.innerText = e.username;
+                td2.innerText = e.ipAddress || "[Not logged]";
+                td3.innerText = e.lastLoggedIn ? new Date(e.lastLoggedIn).toString() : "[Not logged]";
+                td4.innerHTML = e.banned ? `<button onclick=\"banUsr('unban', '${e.username}');\">Unban</button>` : `<button onclick=\"banUsr('ban', '${e.username}');\">Ban</button>`
+                document.getElementById("users").querySelector("tbody").appendChild(elem);
+            })
+            
+        }
+
+        async function forceCache() {
+            let res = await (await fetch (link + "panel/save/" + encodeURIComponent(password)))
+        }
+
+        function signout() {
+            localStorage.removeItem("adminPassword");
+            window.location.reload();
+        }
+
+        if(localStorage.adminPassword) {
+            login(localStorage.adminPassword);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<!--
+(c) Cesium72 (Caden O'Kellylee) 2025
+
+This page is clumped into one file in order to be
+viewed from an iframe in srcdoc mode
+
+This page is an embedded app for the Cesium website
+and will not run properly in a normal browser.
+-->
+<html>
+<head>
+    <title>Cesium | Social</title>
+    <meta charset="utf-8"/>
+    <style>
+        :root {
+            --grad:\cscolor;
+        }
+        * {
+            color:white;
+            font-family:monospace;
+            font-weight:50;
+            outline:none;
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+            text-align:center;
+        }
+        .card {
+            width:75vw;
+            margin:15px auto;
+            border-radius:10px;
+            padding:4px;
+            cursor:pointer;
+            transition:scale .25s ease-out;
+            background-color:#5555;
+        }
+        .card:hover {
+            scale:1.1;
+        }
+        .tab {
+            display:none;
+            padding:0;
+            margin:0;
+        }
+        hr {
+            width:40%;
+            margin:10px auto;
+            border:1px solid white;
+        }
+        #header {
+            position:absolute;
+            top:0px;
+            left:0px;
+            height:10vh;
+            width:100vw;
+        }
+        #header button {
+            margin:2px 4px;
+            padding:3px;
+            cursor:pointer;
+            border-radius:4px;
+            background-color:#5555;
+            border:none;
+        }
+        #bg {
+            width:100vw;
+            height:100vh;
+            background-image:var(--grad);
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:-1;
+        }
+        textarea, button, input {
+            padding:2px;
+            outline:none;
+            width:40vw;
+            margin:5px;
+            border-radius:5px;
+            background-color:#5555;
+            border:none;
+        }
+        input {
+            border:1px solid white;
+            background:none;
+        }
+        input::placeholder {
+            color:white;
+        }
+        textarea {
+            height:400px;
+            resize:none;
+        }
+        button {
+            cursor:pointer;
+        }
+        .joinwij {
+            background-color:#5555;
+            border-radius:5px;
+            width:60vw;
+            margin-left:20vw;
+            padding:2vw;
+        }
+        .joinwij button {
+            width:23vw;
+            margin:2.5vw;
+            background:none;
+            border:1px solid white;
+            transition:scale .25s ease-out;
+        }
+        .joinwij button:hover {
+            scale:1.1;
+        }
+        #chathead, #room > button {
+            padding:5px 0;
+            margin:5px;
+            height:5vh;
+            border-radius:5px;
+            background-color:#5555;
+            width:72vw;
+            box-sizing:border-box;
+            display:inline-block;
+        }
+        #room > button {
+            width:12vw;
+        }
+        #chatbody {
+            height:90vh;
+            margin:0;
+            text-align:left;
+            padding:10px;
+            list-style-type:none;
+            overflow:scroll;
+        }
+        #chatbody > li {
+            text-align:left;
+        }
+        #msgbar {
+            background-color:#5555;
+            border-radius:5px;
+            height:5vh;
+            padding:0;
+            margin:0;
+        }
+        #msgbar input {
+            width:calc(100vw - 10vh);
+            border:none;
+            border-right:1px solid white;
+            border-radius:0;
+            height:5vh;
+            margin:0;
+            font-size:4vh;
+            text-align:left;
+        }
+        #msgbar button {
+            cursor:pointer;
+            width:5vh;
+            height:5vh;
+            margin:0;
+            padding:0;
+            background:none;
+        }
+        #msgbar img {
+            width:5vh;
+        }
+        #usrgrid {
+            display:grid;
+            grid-template-columns:auto auto auto auto;
+        }
+        #usrgrid > .item {
+            width:20vw;
+            height:20vw;
+            border-radius:2vw;
+            margin:2.5vw;
+            text-align:center;
+            padding:8vw 0;
+            font-size:2em;
+            border:1px solid white;
+            cursor:pointer;
+            transition:scale .25s ease-out;
+        }
+        #usrgrid > .item:hover {
+            scale:1.1;
+        }
+        #data {
+            margin:0 10vw;
+            border-radius:4vw;
+            width:80vw;
+            height:60vw;
+            border:1px solid white;
+            padding:5vw;
+        }
+        strong {
+            text-decoration:underline;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="bg"></div>
+    <div class="tab"id="home"style="display:block;">
+        <h1>Cesium</h1>
+        <h2>Social</h2>
+        <hr/>
+        <p>What would you like to do?</p>
+        <div class="card"onclick="initBio();">
+            <h3>Edit Your Bio</h3>
+            <p>Change the description of yourself that others see</p>
+        </div>
+        <div class="card"onclick="showTab('chat');">
+            <h3>Use Chat Rooms</h3>
+            <p>Talk with people!</p>
+        </div>
+        <div class="card"onclick="showTab('userdb');initUserDB(0);">
+            <h3>User List</h3>
+            <p>Look at the big database of people</p>
+        </div>
+    </div>
+    <div class="tab"id="bio"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Edit Bio</h2>
+        <hr>
+        <button onclick="showTab('home');">Go Back</button><br/>
+        <textarea id="biotext"></textarea><br/>
+        <button onclick="saveBio();">Save</button>
+    </div>
+    <div class="tab"id="error"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Social</h2>
+        <hr/>
+        <p id="errtext"></p><br/>
+        <button onclick="showTab('home')">Go Back</button>
+    </div>
+    <div class="tab"id="chat"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Chat Rooms</h2>
+        <hr/>
+        <p>Choose an action:</p>
+        <div class="card"onclick="showTab('home')">Go Back</div>
+        <div class="card"onclick="initManage();">
+            <h3>Manage Chat Rooms</h3>
+            <p>Create and change the settings of chat rooms you own</p>
+        </div>
+        <div class="card"onclick="initRooms();">
+            <h3>Launch Chat Rooms</h3>
+            <p>Open chat rooms you're a part of</p>
+        </div>
+        <div class="card"onclick="initJoin();">
+            <h3>Join Chat Rooms</h3>
+            <p>Join a new chat room from an invite</p>
+        </div>
+    </div>
+    <div class="tab"id="manage"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Manage Chat Rooms</h2>
+        <hr/>
+        <button onclick="create();">Create New Room</button><br/>
+        <button onclick="showTab('home')">Go Back</button>
+        <div id="mroomlist"></div>
+    </div>
+    <div class="tab"id="_manage"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Manage a Chat Room</h2>
+        <hr/>
+        <label for="name">Room Name:</label><br/>
+        <input id="name"placeholder="Room name"/><br/>
+        <button onclick="saveName();"id="savebtn">Save Name</button><br/><hr/>
+        <p>People in the Room (Click to remove someone)</p>
+        <div id="people"></div><br/><hr/>
+        <label for="invitebox">Enter the username of someone to invite</label><br/>
+        <input id="invitebox"placeholder="Username of someone..."/><br/>
+        <button onclick="invite();"id="invitebtn">Invite</button><br/><hr/>
+        <button onclick="showTab('chat');">Exit</button><br/><hr/>
+        <button onclick="delRoom();">DELETE CHAT ROOM</button><br/>
+    </div>
+    <div class="tab"id="join"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Join a chat room</h2>
+        <div class="card"onclick="showTab('home')">Go Back</div>
+        <div id="joinlist"></div>
+    </div>
+    <div class="tab"id="partof"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Open a chat room</h2>
+        <div class="card"onclick="showTab('home')">Go Back</div>
+        <div id="openlist"></div>
+    </div>
+    <div class="tab"id="room"style="display:none;">
+        <button onclick="quitChat()">Exit</button><h3 id="chathead">Cesium - @<span id="chatheadown"></span>'s chat room "<span id="chatheadname"></span>"</h3><button onclick="leaveChat()">Leave</button>
+        <ul id="chatbody"></ul>
+        <div id="msgbar">
+            <input type="text"id="msgbox"/>
+            <button onclick="send();"><img id="img"src="icon/flyer"/></button>
+        </div>
+    </div>
+    <div class="tab"id="userdb"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>User Database</h2>
+        <input id="dbsearch"placeholder="Search by name part..."oninput="pageFwd(0);"/>
+        <div class="card"onclick="showTab('home')">Go Back</div>
+        <div id="usrgrid"></div>
+        <button onclick="pageFwd(-1);">Previous</button><button onclick="pageFwd(1);">Next</button>
+        <p id="_of_"></p><br/>
+    </div>
+    <div class="tab"id="viewusr"style="display:none;overflow:hidden;">
+        <h1>Cesium</h1>
+        <h2></h2>
+        <button class="card"onclick="exitViewUsr()">Go Back</button>
+        <div id="data"></div><br/>
+    </div>
+    <script>
+        const csInfo = \csinfo;
+        const htmlHandle = input => input.split("&").join("&amp;").split("<").join("&lt;").split("@").join("&commat;").split("'").join("&apos;").split('"').join("&quot;").split("\n").join("<br/>");
+        var bio = "";
+        var curRoom = -1;
+        var thingy = {};
+        var chatInterval = null;
+        var activeRoom = "";
+        var PAGE = 0;
+        var pages = 0;
+        var returnTo  = "userdb";
+        var following = false;
+        var userView = "";
+        
+        function showTab(tab) {
+            for(var i of document.querySelectorAll(".tab"))
+                i.style = "display:none;";
+            document.getElementById(tab).style = "display:block;";
+        }
+
+        function error(message) {
+            showTab("error");
+            document.getElementById("errtext").textContent = message;
+        }
+
+        async function initBio() {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/bio`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                if(!res)
+                    return error("Failed to retrieve your bio. Please try again.");
+            } catch {return error("Failed to retrieve your bio. Please try again.");}
+            document.getElementById("biotext").value = res.slice(1);
+            bio = res.slice(1);
+            showTab("bio");
+        }
+
+        async function initManage() {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/ownedrooms`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).json();
+                if(!res)
+                    return error("Failed to retrieve your chat rooms. Please try again.");
+            } catch {return error("Failed to retrieve your chat rooms. Please try again.");}
+            document.getElementById("mroomlist").innerHTML = "";
+            thingy = res;
+            for(var i = 0; i < res.length; i++) {
+                console.log(i);
+                console.log(JSON.stringify(i));
+                document.getElementById("mroomlist").innerHTML += `<hr/><div class="card"onclick='manage(${i})'><h3>${htmlHandle(res[i].name)}</h3></div>`;
+            }
+            showTab("manage");
+        }
+
+        async function initJoin() {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/joinable`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).json();
+                if(!res)
+                    return error("Failed to retrieve your invites. Please try again.");
+            } catch {return error("Failed to retrieve your invites. Please try again.");}
+            document.getElementById("joinlist").innerHTML = "";
+            for(var i of res) {
+                document.getElementById("joinlist").innerHTML += `<hr/><div class="joinwij"id="jn${i.owner}/${i.id}"><h3>${htmlHandle(i.name)}</h3><p>Owned by ${i.owner}.</p><br/><button onclick="accept('${i.owner}/${i.id}')">Accept</button><button onclick="reject('${i.owner}/${i.id}')">Reject</button></div>`;
+            }
+            showTab("join");
+        }
+
+        async function initRooms() {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/partof`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).json();
+                if(!res) {
+                    return error("Failed to retrieve your rooms. Please try again.");
+                }
+            } catch {return error("Failed to retrieve your rooms. Please try again.");}
+            document.getElementById("openlist").innerHTML = "";
+            for(var i of res) {
+                document.getElementById("openlist").innerHTML += `<hr/><div class="card"onclick="launch('${i.owner}/${i.id}');"><h3>${htmlHandle(i.name)}</h3><p>Owned by @${i.owner}</p></div>`;
+            }
+            showTab("partof");
+        }
+
+        async function saveBio() {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/savebio/${encodeURIComponent(document.getElementById("biotext").value)}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                if(res == "too_long")
+                    return error("Your bio is too long. Please shorten it.");
+                if(res != "success")
+                    return error("Failed to save your bio. Please try again.");
+            } catch {return error("Failed to save your bio. Please try again.");}
+            error("Your bio was saved successfully!");
+        }
+
+        async function create() {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/create`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                if(res == "too_many") {
+                    return error("You have too many rooms; please delete one before creating another.");
+                } else if(res[0] != 's') {
+                    return error("An error occured creating the chat room. Please try again");
+                }
+            } catch {return error("An error occured creating the chat room. Please try again");}
+            thingy[JSON.parse(res.slice(1)).id] = (JSON.parse(res.slice(1)));
+            manage(JSON.parse(res.slice(1)).id);
+        }
+
+        async function manage(room) {
+            curRoom = thingy[room].id;
+            document.getElementById("name").value = thingy[room].name;
+            document.getElementById("people").innerHTML = "";
+            document.getElementById("savebtn").textContent = "Save Name";
+            document.getElementById("invitebtn").textContent = "Invite";
+            for(var i of thingy[room].people) {
+                document.getElementById("people").innerHTML += `<button onclick="remove(${thingy[room].id}, '${i}')" id="rmbtn('${i}');">${i}</button><br/>`;
+            }
+            showTab("_manage");
+        }
+
+        async function saveName() {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/savename/${curRoom}/${encodeURIComponent(document.getElementById("name").value)}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                if(res == "too_long")
+                    return error("Room name is too long. Please shorten it.");
+                if(res != "success") 
+                    return error("Failed to save room name. Please try again.");
+            } catch {return error("Failed to save room name. Please try again.");}
+
+            document.getElementById("savebtn").textContent = "Name saved!";
+            setTimeout(() => {document.getElementById("savebtn").textContent = "Save Name";}, 5000);
+        }
+
+        async function delRoom() {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/delroom/${curRoom}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                if(res != "success")
+                    return error("Failed to delete your room. Please try again.");
+            } catch {return error("Failed to delete your room. Please try again.");}
+            error("Room deleted successfully.");
+        }
+
+        async function remove(name, person) {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/remove/${name}/${person}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                console.log(res);
+                if(res != "success")
+                    return error("Failed to remove this person. Please try again");
+                document.getElementById("rmbtn" + person).disabled = true;
+                document.getElementById("rmbtn" + person).textContent = "Removal Success.";
+            } catch {
+                return error("Failed to remove this person. Please try again");
+            }
+        }
+
+        async function invite() {
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/invite/${curRoom}/${document.getElementById("invitebox").value}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                console.log(res);
+                if(res == "already" || res == "joined" || res == "success" || res == "owner" || res == "nonexist") {
+                    document.getElementById("invitebtn").textContent = res == "already" ? "User already invited" : res == "joined" ? "User already in this room" : res == "owner" ? "You own this room" : res == "nonexist" ? "User not found" : "Invite sent!";
+                    setTimeout(() => {document.getElementById("invitebtn").textContent = "Invite";}, 5000);
+                } else {
+                    error("Failed to invite this person. Please try again.");
+                }
+            } catch {
+                error("Failed to invite this person. Please try again.");
+            }
+            document.getElementById("invitebox").value = "";
+        }
+
+        async function reject(name) {
+            document.getElementById("jn" + name).innerHTML = "<h3>Processing...</h3>"
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/reject/${name}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                if(res != "success") {
+                    return error("Failed to reject this invitation. Please try again.");
+                } else {
+                    document.getElementById("jn" + name).innerHTML = "<h3>Invitation Rejected Successfully.</h3>";
+                }
+            } catch {return error("Failed to reject this invitation. Please try again.");}
+        }
+
+        async function accept(name) {
+            document.getElementById("jn" + name).innerHTML = "<h3>Processing...</h3>"
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/accept/${name}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                if(res != "success") {
+                    return error("Failed to accept this invitation. Please try again.");
+                } else {
+                    document.getElementById("jn" + name).innerHTML = "<h3>Invitation Accepted Successfully.</h3>";
+                }
+            } catch {return error("Failed to accept this invitation. Please try again.");}
+        }
+
+        async function launch(name) {
+            activeRoom = name;
+            try {
+                var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/messages/${name}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).json();
+                console.log(res);
+                if(!res.success)
+                    return error("Failed to load the chat room. Please try again.");
+                console.log(res.data);
+                msgCount = res.data.length;
+                document.getElementById("chatbody").innerHTML = res.data.map(a => "<li><strong onclick=\"viewUsr('" + a.author + "', 'room')\">" + a.author + "</strong> --> " + htmlHandle(a.content) + "<br/><span style='font-size:6px;'>TXT Message</span><br/></li>").join("");
+                setTimeout(autoScroll, 50);
+                document.getElementById("chatheadown").textContent = name.split("/")[0];
+                document.getElementById("chatheadname").textContent = res.name;
+                showTab("room");
+                document.getElementById("msgbox").focus();
+                chatInterval = setInterval(async () => {
+                    try {
+                        let res = await (await fetch(`${csInfo.href}social/${csInfo.session}/messages/${name}/${msgCount}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).json();
+                        if(!res.success) {
+                            clearInterval(chatInterval);
+                            return error("Failed to update the chat room. Please try again.");
+                        }
+                        document.getElementById("chatbody").innerHTML += res.data.map(a => "<li><strong>" + a.author + "</strong> --> " + htmlHandle(a.content) + "<br/><span style='font-size:6px;'>TXT Message</span><br/></li>").join("");
+                        if(res.data.length > 0)
+                            autoScroll();
+                        msgCount += res.data.length;
+                    } catch {
+                        clearInterval(chatInterval);
+                        return error("Failed to update the chat room. Please try again.");
+                    }
+                }, 1500);
+            } catch {
+                error("Failed to load the chat room. Please try again.");
+            }
+        }
+
+        async function send() {
+            var res = await (await fetch(`${csInfo.href}social/${csInfo.session}/send/${activeRoom}/${encodeURIComponent(document.getElementById("msgbox").value)}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                }));
+            document.getElementById("msgbox").value = "";
+            document.getElementById("msgbox").focus();
+        }
+
+        function quitChat() {
+            clearInterval(chatInterval);
+            showTab("home");
+        }
+
+        async function leaveChat() {
+            clearInterval(chatInterval);
+            try {
+                let res = await (await fetch(`${csInfo.href}social/${csInfo.session}/leave/${activeRoom}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                if(res != "success") {
+                    if(res == "owner") {
+                        return error("You can't remove yourself from your own chat room.");
+                    }
+                    return error("Failed to remove you from the room. Please try again.");
+                }
+            } catch {return error("Failed to remove you from the room. Please try again.");}
+            error("You have been removed from the chat room.");
+        }
+        
+        function autoScroll() {
+            document.getElementById("chatbody").scrollTop = document.getElementById("chatbody").scrollHeight;
+        }
+
+        document.getElementById("msgbox").addEventListener("keypress", e => {
+            if(e.key == "Enter")
+                send();
+        });
+
+        async function initUserDB(page) {
+            try {
+                let res = await (await fetch(`${csInfo.href}social/${csInfo.session}/users/${page}/${encodeURIComponent(document.getElementById("dbsearch").value)}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).json();
+                if(!res.success)
+                    return error("Failed to load users");
+                document.getElementById("usrgrid").innerHTML = "";
+                console.log(res.data);
+                for(i in res.data) {
+                    document.getElementById("usrgrid").innerHTML += `<div class="item"style="background-image:${res.data[i]};"onclick="viewUsr('${i}','userdb')">${i}</div>`;
+                }
+                pages = res.len;
+                PAGE = page;
+                document.getElementById("_of_").textContent = `Page ${page + 1} of ${pages}`
+            } catch {return error("Failed to load users.");}
+        }
+
+        function pageFwd(amount) {
+            if((amount == -1 && PAGE == 0) || (amount == 1 && PAGE + 1 >= pages))
+                return;
+            PAGE += amount;
+            if(amount == 0)
+                PAGE = 0;
+            initUserDB(PAGE);
+        }
+
+        async function viewUsr(name, callback) {
+            document.getElementById("data").innerHTML = "<h3>Loading...</h3>";
+            showTab("viewusr");
+            userView = name;
+            document.querySelector("#viewusr h2").textContent = "@" + name + "'s Public Profile";
+            document.getElementById("data").style.backgroundImage = "black";
+            returnTo = callback;
+            try {
+                let res = await (await fetch(`${csInfo.href}social/${csInfo.session}/userdata/${name}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).json();
+                if(!res.success)
+                    return error("Failed to load this user's page");
+                following = res.following;
+                document.getElementById("data").innerHTML = "<br/>" + res.data.map(htmlHandle).join("<hr/>") + `<br/><button onclick="follow()">${following ? "un" : ""}follow</button>`;
+                res = await (await fetch(`${csInfo.href}color/${name}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).json();
+                document.getElementById("data").style.backgroundImage = res.content;
+            } catch {return error("Failed to load this user's page");}
+        }
+
+        (async () => document.getElementById("img").src = URL.createObjectURL(await (await fetch(csInfo.href + "icon/rocket", {
+            method: "get",
+            headers: new Headers({
+            "ngrok-skip-browser-warning": "D1ld0",
+            }),
+        })).blob()))();
+
+        async function follow() {
+            document.getElementById("data").innerHTML = "<h3>Loading...</h3>";
+            try {
+                let res = await (await fetch(`${csInfo.href}social/${csInfo.session}/${following ? "un" : ""}follow/${userView}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).text();
+                if(res != "success")
+                    return error("Failed to follow/unfollow this user");
+                following = !following;
+                res = await (await fetch(`${csInfo.href}social/${csInfo.session}/userdata/${userView}`, {
+                method: "get",
+                headers: new Headers({
+                    "ngrok-skip-browser-warning": "Innefficient but it works",
+                }),
+                })).json();
+                if(!res.success)
+                    return error("Failed to follow/unfollow this user");
+                document.getElementById("data").innerHTML = "<br/>" + res.data.map(htmlHandle).join("<hr/>") + `<br/><button onclick="follow()">${following ? "Unf" : "F"}ollow</button>`;
+            } catch {return error("Failed to follow/unfollow this user");}
+        }
+        
+        exitViewUsr = () => showTab(returnTo);
+    </script>
+</body>
+</html>

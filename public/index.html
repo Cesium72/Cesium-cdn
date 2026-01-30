@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<!--
+(C) Cesium72 (Caden O'Kellylee), 2025
+
+Note that the whole page is clumped into one file 
+solely so that it can be viewed from a file on a chromebook.
+
+Please enjoy.
+-->
+<html>
+<head>
+    <meta charset="UTF-8"/>
+    <title>Home | Schoology</title>
+    <style id="color">
+        :root {
+            --grad:radial-gradient(circle at bottom center, #00cccc, green);
+        }
+    </style>
+    <style>
+@keyframes pulse {
+    from {
+        background-color: #00000000;
+    }
+    to {
+        background-color: #5555;
+        box-shadow: 0px 0px 5px 4px #a4a4a488;
+    }
+}
+
+* {
+    font-family:monospace;
+    font-weight:50;
+    color:white;
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    text-align:center;
+    outline:none;
+}
+
+h2 {
+    margin:15px 0;
+}
+
+#mainh2 {
+    width:50vw;
+    font-size:20px;
+    padding:5px;
+    height:50px;
+}
+
+h1 {
+    z-index:1;
+    margin-bottom:10px;
+    height:70px;
+    font-size:50px;
+    padding:10px;
+    width:50vw;
+    overflow: hidden;
+}
+
+header {
+    position:absolute;
+    top:25vh;
+    left:25vw;
+    background-color:#5555;
+    border-radius:10px;
+}
+
+body {
+    background-color:black;
+    overflow-x:hidden;
+}
+
+hr {
+    width:40vw;
+    border:2px solid white;
+    margin:50px auto;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:auto auto auto auto;
+}
+
+.thumbnail {
+    transition:scale 0.25s ease-out;
+    cursor:pointer;
+    border:none;
+}
+
+.thumbnail img {
+    width:10vw;
+    height:10vw;
+    margin:40px 7.5vw;
+    border-radius:10px;
+    background-color:#5555;
+}
+
+.thumbnail span {
+    width:25vw;
+    font-size:2vw;
+}
+
+.thumbnail:hover {
+    scale:1.1;
+    z-index:0 !important;
+}
+
+.window {
+    width:80vw;
+    height:80vh;
+    resize:both;
+    overflow:hidden;
+    position:fixed;
+}
+
+.divHead {
+    height:3em;
+    background-color:#5558;
+    border-top-left-radius:20px;
+    border-top-right-radius:20px;
+    text-align:left;
+    padding:0;
+    cursor:move;
+    font-size:1em;
+}
+
+.divHead button {
+    background-color:#5555;
+    border:1px solid white;
+    height:100%;
+    margin:0;
+    margin-right:5px;
+    padding:0 2px;
+    cursor:pointer;
+    border-radius:20px;
+    width:40px;
+}
+
+.divHead ~ .content {
+    width:100%;
+    height:calc(100% - 3em);
+    overflow:auto;
+    border-bottom-left-radius:20px;
+    border-bottom-right-radius:20px;
+    background-color:white;
+    border:1px solid white;
+}
+
+#windows {
+    z-index:2;
+}
+
+.screen {
+    height:100vh;
+    width:100vw;
+    top:0vh;
+    left:0;
+    position:absolute;
+    transition:opacity 0.25s linear, top 0.25s linear;
+}
+.scroll {
+    overflow-y:scroll;
+}
+.screen > h1 {
+    position:initial;
+    width:100vw;
+    background:none;
+}
+.centered {
+    background-color:#5555;
+    border-radius:5px;
+    width:30vw;
+    position:absolute;
+    left:50vw;
+    top:50vh;
+    transform: translate(-50%, -50%);
+    padding:10px;
+}
+.centered h2, .centered p {
+    display:inline;
+}
+.centered > * {
+    width:20vw;
+}
+input, input:is(:-webkit-autofill, :autofill) {
+    margin:5px;
+    border-radius:4px;
+    padding:4px;
+    border:1px solid white;
+    font-size:1em !important;
+    caret-color:white;
+    color:white !important;
+    background-color:#5555 !important;
+    text-align:left;
+    -webkit-text-fill-color:white;
+    box-shadow:0px 0px #5555;
+    -webkit-background-clip:text !important;
+    background-clip:text !important;
+}
+.centered input::placeholder, .centered input:autofill::placeholder {
+    color:white;
+}
+.centered button, .install, #uninstall button {
+    background:none;
+    color:white;
+    border:1px solid white;
+    border-radius:4px;
+    padding:4px;
+    cursor:pointer;
+    transition:scale .25s ease-out;
+    text-decoration:none;
+}
+.centered button:hover, .install:hover #uninstall button:hover {
+    scale:1.1;
+}
+.install {
+    display:block;
+    margin:auto;
+}
+#bg {
+    background-image:var(--grad);
+    position:fixed;
+    top:0;
+    left:0;
+    width:100vw;
+    height:100vh;
+}
+#bar {
+    position:fixed;
+    bottom:1vh;
+    width:90vw;
+    height:8vh;
+    border-radius:4vh;
+    background-color:#5555;
+    left:5vw;
+    padding:0;
+    text-align:left;
+    overflow:hidden;
+}
+
+#bar button {
+    background:none;
+    border:1px solid white;
+    border-radius:50%;
+    height:7vh;
+    width:7vh;
+    margin:0.5vh;
+    cursor:pointer;
+}
+#bar button img {
+    width:6vh;
+    height:6vh;
+}
+#goback, #wallpaperchange > button {
+    width:50vw;
+    height:8vh;
+    cursor:pointer;
+    background-color:#5555;
+    border-radius:4vh;
+    text-align:center;
+    border:none;
+    outline:none;
+    margin:5vw;
+    font-size:3vh;
+    transition:scale .25s ease-out;
+}
+#goback:hover, #wallpaperchange > button:hover {
+    scale:1.1;
+}
+#wplist {
+    width: 50vw;
+    display:grid;
+    grid-template-columns:auto auto;
+    margin-left:25vw;
+    border:1px solid white;
+    border-radius:5px;
+    margin-bottom:20px;
+    padding-bottom:5vh;
+}
+#wplist > div {
+    width: 20vw;
+    height:20vw;
+    margin:5vh 2.5vw;
+}
+#wplist > div img {
+    width:20vw;
+    height:20vw;
+}
+#wplist > div span {
+    font-size:3em;
+}
+#problemtext {
+    background:none;
+    border:1px solid white;
+    height:400px;
+    border-radius:5px;
+    resize:none;
+}
+
+#promo main {
+    background-color:#5555;
+    width:80vw;
+    margin-left:10vw !important;
+    float:center;
+    border-radius:20px;
+}
+
+.part {
+    padding:2vw;
+    display:grid;
+    grid-template-columns:auto auto;
+}
+
+.part img, .part p {
+    width:45vw;
+    margin:5%;
+    font-size:1.2em;
+}
+
+.part img {
+    aspect-ratio:1;
+    width:14vw;
+    border:1px solid white;
+    border-radius:10px;
+}
+
+#promo main h3 {
+    text-align:center;
+    margin-top:3vh;
+    font-weight:bold;
+    font-size:2em;
+}
+
+#cover {
+    height:100vh;
+    text-align:center;
+}
+
+#rotary {
+    text-decoration:underline;
+}
+
+#banner {
+    margin:3vh 0;
+    padding:3vh;
+    border-radius:10px;
+    border:none;
+    background-color:#5555;
+    cursor:pointer;
+    font-size:2.5em;
+    transition:scale 0.5s ease-out;
+}
+
+#banner:hover {
+    scale:1.1;
+}
+
+#promo * {
+    color:white;
+    z-index:2;
+    position:relative;
+    font-family:monospace;
+    margin:0;
+}
+
+#promo h1, #promo h2, #promo hr {
+    text-align:center;
+    width:80vw;
+    margin-left:10vw;
+}
+
+h5 {
+    font-size:26px;
+}
+
+#down {
+    width: 10vh;
+    height: 10vh;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite alternate ease-in;
+    background: none;
+    border: none;
+    color: white;
+    outline: none;
+    font-size: 8vh;
+    cursor: pointer;
+    text-align: center;
+    position:absolute;
+    top:70vh;
+    left:calc(50vw - 5vh);
+}
+
+#cont {
+    text-align:center;
+    position:sticky;
+    top:5px;
+}
+
+.centered ul {
+    margin-left:3vw;
+}
+
+.centered li {
+    text-align:left;
+}
+
+#news button {
+    width:20vw;
+    background-color:#5555;
+    border-radius:4px;
+    cursor:pointer;
+    border:none;
+    outline:none;
+    padding:4px;
+}
+
+#news main {
+    width:40vw;
+    margin:auto;
+    border-left:1px solid white;
+    border-right:1px solid white;
+    padding:3vw;
+}
+
+#news main, #news main * {
+    text-align:left !important;
+}
+
+#bar span {
+    float:right;
+    font-size:3vh;
+    margin-top:2vh;
+    margin-right:2vw;
+}
+    </style>
+    <link rel="icon"type="image/png"href="https://asset-cdn.schoology.com/sites/all/themes/schoology_theme/favicon.ico"/>
+</head>
+<body>
+    <div id="bg"></div>
+    <div id="mask"style="display:none;"onclick="this.style.display = 'none';"><img srcA="assets/Schoology.png"style="width:100vw;height:100vh;position:fixed;top:0;left:0;z-index:10000000000000000000000000000000000000;"/></div>
+    <div id="promo"class="screen"style="display:block;">
+        <div id="cover">
+        <br/>
+    	<h1>Cesium</h1>
+        <br/>
+        <h2>Your Unblocked Platform</h2>
+        <br/><hr/><br/>
+        <h5>Letting students&nbsp;<span id="rotary"></span>&nbsp;in class</h5>
+        <p id="cont"><br/><br/><button id="banner"onclick="show('login')">Login or Join Now</button><br/><br/></p>
+        <button id="down"onclick="scrollDown();">▼</button>
+        </div>
+        <main><br/>
+        <h3>Unique Content-Creative Design</h3>
+        <div class="part">
+        	<img srcA="icon/pencil"/>
+            <p>Unlike many other unblocked platforms, Cesium has a marketplace design that allows users to create or publish their own content, letting users access a wider variety of games and programs including both popular games that everyone knows and loves, as well as original apps from people looking for a place to spread them.</p>
+        </div>
+        <h3>Cutting Edge Innovations in Tab Cloaking</h3>
+        <div class="part">
+        	<p>Not only does Cesium disguise the tab as a school-approved site, it also disguises the page itself! When a teacher comes up behind you, you can switch to another tab. If they ask you to switch back and show them what you were doing, no problem! It looks exactly like a school website and can go back to Cesium with a single click anywhere on the screen.</p>
+            <img srcA="icon/book"/>
+        </div>
+        <h3>All-in-one-tab Structure</h3>
+        <div class="part">
+        	<img srcA="icon/conn-pts"/>
+            <p>Instead of having a bunch of totally-not-suspicious about:blank pages open that clutter your browser, Cesium has all of your open apps in convenient resizable windows inside of the tab itself. Still like about:blank tabs? No problem, apps can also be opened in a new tab if you prefer that instead.</p>
+        </div>
+        <h3>Cesium Offline</h3>
+        <div class="part">
+        	<p>Tired of that one teacher that keeps stalking you with that one app that shall not be named? Cesium Offline is here. Imagine all of your apps and games in one file that you can use offline, where no teachers can watch you or blank your screen. Yes, it's real.</p>
+            <img srcA="icon/offgrid"/>
+        </div>
+        <h3>Other fun Stuff!</h3>
+        <div class="part">
+            <img srcA="icon/spillbox"/>
+            <p>With chat rooms, coins, streaks, and customizable themes and wallpapers, Cesium always has more to discover. Sign up today and join the fun!</p>
+        </div>
+        <p>Made by Caden O'Kellylee<br/></p><br/>
+        </main>
+        <br/>
+        <br/>
+        <script>
+          let words = ["game", "chat", "have fun", "code", ":)", "be free", "avoid trouble", "play", "read this message"];
+          let fw = true;
+          let cur = 0;
+          const rotary = document.getElementById("rotary");
+        	function move() {
+            	if(fw && rotary.textContent.length < words[cur].length) {
+                	rotary.textContent += words[cur][rotary.textContent.length];
+                    setTimeout(move, 100);
+                } else if(fw) {
+                	fw = false;
+                    setTimeout(move, 800);
+                } else {
+                	rotary.textContent = rotary.textContent.slice(0, -1);
+                    if(rotary.textContent == "") {
+                    	fw = true;
+                        cur = (cur + 1) % words.length;
+                    }
+                    setTimeout(move, 100);
+                }
+            }
+            setTimeout(move, 100);
+            function scrollDown() {
+              window.scrollBy(0, 7);
+              if (window.scrollY <= window.innerHeight) setTimeout(scrollDown, 1);
+            }
+        </script>
+    </div>
+    <div id="login"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <div class="centered">
+        <h2 style="width:100vw;">Log in Here</h2><br/>
+        <p  style="width:100vw;">Enter your creditentials, <br/>then click log in or sign up to continue.</p><br/>
+        <hr/>
+        <label for="username">Username:</label><br/>
+        <input type="username"id="username"placeholder="Username"style="background-color:#5555 !important;"/><br/><br/>
+        <label for="password">Password:</label><br/>
+        <input type="password"id="password"placeholder="Password"/><br/><br/>
+        <button onclick="signIn('login')">Log In</button><br/><br/>
+        <button onclick="signIn('signup')">Sign Up</button><br/><br/>
+        <button onclick="visible()">Show/Hide Password</button><br/><br/>
+        <p id="feedback"style="width:100vw;"></p><br/>
+        </div>
+    </div>
+    <div id="streak"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <div class="centered">
+            <h2>Streak!</h2>
+            <hr/>
+            <ul>
+                <li>You now have a <span class="streak"></span> day streak.</li>
+                <li>You have earned μ<span class="streak"></span> to spend in the store today</li>
+                <li>Come back tomorrow and get μ<span id="streak+1"></span></li>
+                <li>Be careful... miss a day, and your streak will reset!</li>
+            </ul>
+            <button onclick="show('realdeal')">Continue</button>
+        </div>
+    </div>
+    <div id="realdeal"class="screen"style="display:none;">
+    <header>
+        <h1>Cesium</h1>
+        <h2 id="mainh2">Your Unblocked Platform</h2>
+    </header>
+    <div id="windows"></div>
+    <div id="bar"style="z-index:1000000000;">
+        <button onclick="show('launcher');"><img srcA="icon/rocket"/></button>
+        <button onclick="show('settings');"><img srcA="icon/gear"/></button>
+        <button onclick="show('problem');"><img srcA="icon/error"/></button>
+        <button onclick="show('download');"><img srcA="icon/download"/></button>
+        <button onclick="show('offline');"><img srcA="icon/offgrid"style="scale:0.8;"/></button>
+        <button onclick="show('news');"><img srcA="icon/news"/></button>
+        <span id="greet"></span>
+    </div>
+    </div>
+    <div id="launcher"class="screen scroll"style="display:none;overflow-x:hidden;">
+        <button id="goback"onclick="show('realdeal')">Go Back</button>
+        <h2>Built-ins</h2>
+        <div class="grid">
+            <div class="thumbnail"onclick="openApp('store')"><img srcA="icon/add"/><br/><span>Cesium Store</span></div>
+            <div class="thumbnail"onclick="openApp('programming')"><img srcA="icon/code"/><br/><span>App Making</span></div>
+            <div class="thumbnail"onclick="openApp('social')"><img srcA="icon/chat"/><br/><span>Social</span></div>
+            <div class="thumbnail"onclick="initApps(true);"><img srcA="icon/refresh"/><br/><span>Refresh Apps</span></div>
+        </div>
+        <hr/>
+        <h2>Apps</h2>
+        <div id="apps"class="grid">
+        </div>
+        <br/>
+    </div>
+    <div id="settings"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <div class="centered">
+            <h2>Settings</h2><br/>
+            <p>Select a setting to modify:</p>
+            <hr/>
+            <button onclick="show('uninstall');initUninstall();">Uninstall Apps</button><br/><br/>
+            <button onclick="initWp();">Set Wallpaper</button><br/><br/>
+            <button onclick="show('changepass');">Change Password</button><br/><br/>
+            <hr/>
+            <button onclick="show('realdeal');">Go Back</button>
+        </div>
+    </div>
+    <div id="uninstall"class="screen scroll"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <h3>Select an App to Uninstall:</h3>
+        <hr/>
+        <div id="applist"></div>
+        <hr/>
+        <button onclick="show('realdeal');">Go Back</button>
+    </div>
+    <div id="confirmuninstall"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <div class="centered">
+            <h2>Are you Sure you Want to Uninstall this App?</h2>
+            <hr/>
+            <button id="appbegone">Yes</button><br/><br/>
+            <button onclick="show('settings');">No</button>
+        </div>
+    </div>
+    <div id="wallpaperchange"class="screen scroll"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <hr/>
+        <h3>Choose a Wallpaper to Equip:</h3>
+        <button onclick="show('realdeal');">Go Back</button>
+        <br/><br/>
+        <div id="wplist"></div>
+    </div>
+    <div id="changepass"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <hr/>
+        <div class="centered">
+            <h2>Change Your Password</h2>
+            <input id="curpass"placeholder="Current Password"type="password"/><br/><br/>
+            <input id="newpass"placeholder="New Password"type="password"/><br/><br/>
+            <button onclick="changePass()">Update Password</button><br/><br/>
+            <button onclick="show('realdeal')">Go Back</button>
+        </div>
+    </div>
+    <div id="error"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <hr/>
+        <div class="centered">
+            <p id="errtext"></p><br/><br/>
+            <button onclick="show('realdeal')">Go Back</button>
+        </div>
+    </div>
+    <div id="loading"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <hr/>
+        <div class="centered">
+            <p>Loading...</p>
+        </div>
+    </div>
+    <div id="problem"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <div class="centered">
+            <h2>Yap at us</h2><br/>
+            <p>Tell me game ideas, what went wrong, new feature ideas, or general comments about Cesium. Please be respectful.</p><br/>
+            <textarea id="problemtext"></textarea>
+            <button onclick="submitIssue();">Submit</button><br/><br/>
+            <button onclick="document.getElementById('problemtext').value = '';show('realdeal');">Go Back</button>
+        </div>
+    </div>
+    <div id="download"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <div class="centered">
+            <h2>Install Cesium as a File</h2><br/>
+            <p>Installing Cesium as a file will keep the same functionality, but many blockers cannot detect files, making it safer to use Cesium as a file.</p>
+            <hr/>
+            <a class="install"href="https://airedale-next-midge.ngrok-free.app/"download="Cesium.html">Download</a><br/>
+            <button onclick="show('realdeal')">Go Back</button>
+        </div>
+    </div>
+    <div id="offline"class="screen"style="display:none;">
+        <h1>Cesium</h1>
+        <h2>Your Unblocked Platform</h2>
+        <div class="centered">
+            <h2>Install Cesium Offline</h2><br/>
+            <p>Cesium Offline works without internet, letting you access your apps without being watched by various chrome extensions, and evade blockers (most can't detect files [Shhhh...]). Note that you will not be able to use any Cesium built-ins because of their reliance on internet, but most of your apps will still work. Some require internet all the time, and some don't require internet at all, but many require internet while you first open them, but will continue working if you turn off the internet after the initial load.</p>
+            <hr/>
+            <a class="install"id="csOffline"download="Cesium Offline.html">Download</a><br/>
+            <button onclick="show('realdeal')">Go Back</button>
+        </div>
+    </div>
+    <div id="news"class="screen scroll"style="display:none;">Loading News...</div>
+    <script>
+        let v = "password";
+        function visible() {
+            let t = v == "password" ? "text" : "password";
+            document.getElementById("password").type = t;
+            v = t;
+        }
+const ngrok = "https://airedale-next-midge.ngrok-free.app";
+const fetchText = async url => await (await fetch(ngrok + "/" + url, {
+      method: "get",
+      headers: new Headers({
+        "ngrok-skip-browser-warning": "Uuuuuuwwwuuuuu!",
+      }),
+    })).text();
+const fetchJSON = async url => await (await fetch(ngrok + "/" + url, {
+    method: "get",
+    headers: new Headers({
+    "ngrok-skip-browser-warning": "67",
+    }),
+})).json();
+const htmlHandle = text => text.split("&").join("&amp;").split("<").join("&lt;").split("@").join("&commat;");
+const show = interface => {for(var i of document.getElementsByClassName("screen")) i.style = "display:none;"; document.getElementById(interface).style.display = "block";};
+var apps = {};
+var other = {
+    "programming": {
+        "name":"Programming",
+        "html": ""
+    },
+    "store": {
+        "name":"Store",
+        "html":""
+    },
+    "social": {
+        "name":"Social",
+        "html": ""
+    }
+}
+var session = "";
+var username = "";
+var color = {"content":"#00ff00","name":"Couldn't get wallpaper!"};
+
+var nextWindow = 0;
+var nextZIndex = 2;
+
+var dragWindow = null;
+var dragWindowStart = [0,0];
+
+function error(message) {
+    show("error");
+    document.getElementById("errtext").textContent = message;
+}
+
+async function initApps(logMsg) {
+    try {
+        apps = await fetchJSON("apps/" + session);
+        document.getElementById("apps").innerHTML = "";
+        for(i in apps) {
+            let objectUrl = URL.createObjectURL(await (await fetch(ngrok + "/icon/" + apps[i].img, {
+        method: "get",
+        headers: new Headers({
+            "ngrok-skip-browser-warning": "Shlurp!",
+        }),
+        })).blob());
+            document.getElementById("apps").innerHTML += `<div class="thumbnail"onclick="openApp('${i}')"><img src="${objectUrl}"/><br/><span>${htmlHandle(apps[i].name)}</span></div>`;
+            i.onload = () => {
+                URL.revokeObjectURL(objectUrl);
+            };
+        }
+        for(i in other)
+            other[i].code = await fetchText("otherapp/" + i + ".html");
+        if(logMsg)
+            alert("Apps refreshed successfully.");
+    } catch {error("An error occurred. Please reload the page.");}
+}
+
+function openApp(windowName) {
+    if(other[windowName] || apps[windowName]) {
+        let div = document.createElement("div");
+        div.className = "window";
+        div.style = `left:0px;top:0px;z-index:${nextZIndex};`;
+        nextZIndex++;
+        div.innerHTML = `<div class="divHead"onmousedown="windowClick(${nextWindow})"><button onclick="closeApp(${nextWindow})">╳</button><button onclick="refreshApp(${nextWindow})">↻</button><button onclick="openExternally(${nextWindow})">↗</button>${other[windowName] ? "Cesium Built-in" : windowName.split("/")[0]} - ${other[windowName] ? other[windowName].name : htmlHandle(apps[windowName].name)}</div>`;
+        div.id = nextWindow;
+        let iframe = document.createElement("iframe");
+        iframe.srcdoc = other[windowName] ? other[windowName].code.split("\\csinfo").join(`{"session":"${session}","href":"${ngrok}/"}`).split("\\cscolor").join(color.content) : apps[windowName].code;
+        iframe.id = "frame" + nextWindow;
+        iframe.className = "content";
+        div.appendChild(iframe);
+        document.getElementById("windows").appendChild(div);
+        nextWindow++;
+    }
+    show("realdeal");
+}
+
+const closeApp = appId  => document.getElementById(appId).remove();
+const refreshApp = appId => {let a = document.querySelector(`#frame${appId}`).srcdoc; document.querySelector(`#frame${appId}`).srcdoc = ""; document.querySelector(`#frame${appId}`).srcdoc = a};
+const openExternally = appId => {let a = window.open(); a.document.write(document.getElementById("frame" + appId).srcdoc)};
+
+function windowClick(appId) {
+    document.getElementById(appId).style.zIndex = nextZIndex;
+    nextZIndex++;
+
+    dragWindow = appId;
+    dragWindowStart = [window.event.clientX - parseInt(document.getElementById(appId).style.left), window.event.clientY - parseInt(document.getElementById(appId).style.top)];
+    document.onmousemove = (evt) => {
+        document.getElementById(dragWindow).style.left = evt.clientX - dragWindowStart[0] + "px";
+        document.getElementById(dragWindow).style.top = evt.clientY - dragWindowStart[1] + "px";
+    };
+    document.onmouseup = () => {
+        boundWindows();
+        document.onmouseup = null;
+        document.onmousemove = null;
+    }
+}
+
+function boundWindows() {
+    for(var i of document.getElementsByClassName("window")) {
+        i.style.top = Math.min(Math.max(0,parseInt(i.style.top)), 0.85 * window.innerHeight) + "px";
+        i.style.left = Math.min(Math.max(0,parseInt(i.style.left)), 0.85 * window.innerWidth) + "px";
+    }
+}
+
+function initUninstall() {
+    document.getElementById("applist").innerHTML = "";
+    for(i in apps)
+        document.getElementById("applist").innerHTML += `<br/><button onclick="uninstall('${i}')">${htmlHandle(apps[i].name)}</button><br/>`;
+}
+
+function uninstall(app) {
+    document.getElementById("appbegone").setAttribute("onclick", `UNINSTALL("${app}");`);
+    show("confirmuninstall");
+}
+
+async function UNINSTALL(app) {
+    try {
+        let res = await fetchText(`uninstall/${session}/${app}`);
+        if(res != "success")
+            return error("An Error Occurred Uninstalling.")
+        initApps();
+        show("settings");
+    } catch {error("An Error Occurred Uninstalling.");}
+}
+
+async function signIn(type) {
+    try {
+        let res = await fetchText(`${type}/${encodeURIComponent(document.getElementById("username").value)}/${encodeURIComponent(document.getElementById("password").value)}`);
+        if(res.length != 16) {
+            document.getElementById("feedback").textContent = res;
+        } else {
+            session = res;
+            color = await fetchJSON("color/" + encodeURIComponent(document.getElementById("username").value));
+            document.getElementById("color").innerHTML = `:root {--grad:${color.content}`;
+            await initApps();
+            document.getElementById("login").style.display = "none";
+            res = await fetchJSON("streak/" + session);
+            if(res.update) {
+                show("streak");
+                for(i of document.getElementsByClassName("streak"))
+                    i.textContent = res.len
+                document.getElementById("streak+1").textContent = parseInt(res.len) + 1;
+            } else show("realdeal");
+            document.getElementById("csOffline").href = URL.createObjectURL(await (await fetch(ngrok + "/csoffline/" + session, {
+                "method":"GET",
+                "headers": new Headers({
+                "ngrok-skip-browser-warning": "Yay",
+                })
+            })).blob());
+            document.querySelector("#download a").href = URL.createObjectURL(await (await fetch(ngrok, {
+                "method":"GET",
+                "headers": new Headers({
+                "ngrok-skip-browser-warning": "67",
+                })
+            })).blob());
+            if((await fetchText("version")) != "BETA_0.0.0") {
+                show("download");
+                alert("Cesium is out of date! Please install the latest version.");
+                document.querySelector("#download button").style.display = "none";
+            }
+            document.getElementById("greet").textContent = `Hello, ${document.getElementById("username").value}!`;
+        }
+        username = document.getElementById("username").value;
+    } catch {document.getElementById("feedback").textContent = "An error occurred. Please reload the page.";}
+}
+document.addEventListener("visibilitychange", () => {
+    if(document.hidden)
+        document.getElementById("mask").style.display = "block";
+});
+
+async function initWp() {
+    show("loading");
+    try {
+        let res = await fetchText(`colors/` + username);
+        if(!res)
+        return error("An Error Ocurred Retrieving your Wallpapers");
+    res = JSON.parse(res);
+    document.getElementById("wplist").innerHTML = "";
+    for(var i of res) {
+        document.getElementById("wplist").innerHTML += `<div style="cursor:pointer;"onclick="setWp('${i.key}');"><img src="icon/favicon"style="background-image:${i.content};"/><span>${i.name}</span></div>`;
+    }
+    show('wallpaperchange');
+    } catch {
+        return error("An Error Ocurred Retrieving your Wallpapers");
+    }
+}
+
+async function setWp(key) {
+    try {
+        let res = await fetchText(`setcolor/${session}/${key}`);
+        show("loading");
+        if(res == "success")
+            return error("Wallpaper equipped successfully!\nReload the page to see it.");
+        error("Something went wrong installing the wallpaper.");
+    } catch {error("Something went wrong installing the wallpaper.");}
+}
+
+async function submitIssue() {
+    if(document.getElementById("problemtext").value.length > 2500)
+        return alert("Problem description must be no more than 2,500 characters.");
+    try {
+        let res = await fetchText(`issue/${session}/${encodeURIComponent(document.getElementById("problemtext").value)}`);
+        if(res != "success")
+            return error("Failed to submit the issue. Please try again.");
+        error("Issue submitted.");
+        document.getElementById('problemtext').value = '';
+    } catch {error("Failed to submit the issue. Please try again.");}
+}
+
+async function changePass() {
+    try {
+        let res = await fetchText(`changepass/${session}/${encodeURIComponent(document.getElementById("curpass").value)}/${encodeURIComponent(document.getElementById("newpass").value)}`);
+        error(res);
+    } catch {
+        error("Failed to change your password. Please try again.");
+    }
+    document.getElementById("curpass").textContent = "";
+    document.getElementById("newpass").textContent = "";
+}
+
+(async () => {
+for (i of document.getElementsByTagName("img")) {
+    let objectUrl = URL.createObjectURL(await (await fetch(ngrok + "/" + i.getAttribute("srca"), {
+      method: "get",
+      headers: new Headers({
+        "ngrok-skip-browser-warning": "Eat 400 pounds of sand",
+      }),
+    })).blob());
+        i.setAttribute("src", objectUrl);
+        i.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+        };
+}})();
+
+(async () => document.getElementById("news").innerHTML = await(fetchText("news.html")))();
+
+addEventListener("resize", boundWindows);
+    </script>
+</body>
+</html>

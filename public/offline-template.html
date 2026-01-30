@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<!--
+(C) Cesium72 (Caden O'Kellylee), 2025
+
+Note that the whole page is clumped into one file 
+solely so that it can be viewed from a file on a chromebook.
+
+This file is an instance of Cesium Offline, and all included
+apps are the intellectual property of their respective owners.
+
+Sharing this file or any part of it is a violation of our terms
+and is strictly prohibited.
+
+Please enjoy
+-->
+<html>
+<head>
+    <meta charset="UTF-8"/>
+    <title>An Error Occurred</title>
+    <style>
+        /*
+            Sorry if this is messy. I copied it in from the normal Cesium and only removed most of the unneeded things.
+        */
+        :root {
+            --grad:$_GRADIENT_$;
+        }
+
+        * {
+            font-family:monospace;
+            font-weight:50;
+            color:white;
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+            text-align:center;
+            outline:none;
+        }
+        
+        h2 {
+            margin:15px 0;
+        }
+        
+        #mainh2 {
+            width:50vw;
+            font-size:20px;
+            padding:5px;
+            height:50px;
+        }
+        
+        h1 {
+            z-index:1;
+            margin-bottom:10px;
+            height:70px;
+            font-size:50px;
+            padding:10px;
+            width:50vw;
+        }
+        
+        header {
+            position:absolute;
+            top:25vh;
+            left:25vw;
+            background-color:#5555;
+            border-radius:10px;
+        }
+        
+        body {
+            background-color:black;
+        }
+        
+        hr {
+            width:40vw;
+            border:2px solid white;
+            margin:50px auto;
+        }
+        
+        .grid {
+            display:grid;
+            grid-template-columns:auto auto auto auto;
+        }
+        
+        .thumbnail {
+            transition:scale 0.25s ease-out;
+            cursor:pointer;
+            border:none;
+        }
+        
+        .thumbnail img {
+            width:10vw;
+            height:10vw;
+            margin:40px 7.5vw;
+            border-radius:10px;
+            background-color:#5555;
+        }
+        
+        .thumbnail span {
+            width:25vw;
+            font-size:2vw;
+        }
+        
+        .thumbnail:hover {
+            scale:1.1;
+            z-index:0 !important;
+        }
+        
+        .window {
+            width:80vw;
+            height:80vh;
+            resize:both;
+            overflow:hidden;
+            position:fixed;
+        }
+        
+        .divHead {
+            height:3em;
+            background-color:#5558;
+            border-top-left-radius:20px;
+            border-top-right-radius:20px;
+            text-align:left;
+            padding:0;
+            cursor:move;
+            font-size:1em;
+        }
+        
+        .divHead button {
+            background-color:#5555;
+            border:1px solid white;
+            height:100%;
+            margin:0;
+            margin-right:5px;
+            padding:0 2px;
+            cursor:pointer;
+            border-radius:20px;
+            width:40px;
+        }
+        
+        .divHead ~ .content {
+            width:100%;
+            height:calc(100% - 3em);
+            overflow:auto;
+            border-bottom-left-radius:20px;
+            border-bottom-right-radius:20px;
+            background-color:white;
+            border:1px solid white;
+        }
+        
+        #windows {
+            z-index:2;
+        }
+        
+        .screen {
+            height:100vh;
+            width:100vw;
+            top:0vh;
+            left:0;
+            position:absolute;
+            transition:opacity 0.25s linear, top 0.25s linear;
+        }
+        .scroll {
+            overflow-y:scroll;
+        }
+        .screen > h1 {
+            position:initial;
+            width:100vw;
+            background:none;
+        }
+        #bg {
+            background-image:var(--grad);
+            position:fixed;
+            top:0;
+            left:0;
+            width:100vw;
+            height:100vh;
+        }
+        #goback, #wallpaperchange > button {
+            width:50vw;
+            height:8vh;
+            cursor:pointer;
+            background-color:#5555;
+            border-radius:4vh;
+            text-align:center;
+            border:none;
+            outline:none;
+            margin:5vw;
+            font-size:3vh;
+            transition:scale .25s ease-out;
+        }
+        #goback:hover, #wallpaperchange > button:hover {
+            scale:1.1;
+        }
+        #bar {
+            position:absolute;
+            bottom:5px;
+            width:24vw;
+            left:38vw;
+            margin:0;
+            height:3vh;
+            border-radius:1.5vh;
+            background-color:#5555;
+            border:none;
+            outline:none;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="bg"></div>
+    <div id="realdeal"class="screen">
+    <header>
+        <h1>Cesium</h1>
+        <h2 id="mainh2">Your Unblocked Platform</h2>
+    </header>
+    <div id="windows"></div>
+    <button id="bar"onclick="show('launcher')"style="z-index:1000000000;">Launch Apps</button>
+    </div>
+    <div id="launcher"class="screen scroll"style="display:none;">
+        <button id="goback"onclick="show('realdeal')">Go Back</button>
+        <h2>Apps</h2>
+        <div id="apps"class="grid">
+        </div>
+        <br/>
+    </div>
+    <script>
+        const htmlHandle = text => text.split("&").join("&amp;").split("<").join("&lt;").split("@").join("&commat;");
+        const show = interface => {for(var i of document.getElementsByClassName("screen")) i.style = "display:none;"; document.getElementById(interface).style.display = "block";};
+        var apps = $_APPS_$;
+        
+        var nextWindow = 0;
+        var nextZIndex = 2;
+        
+        var dragWindow = null;
+        var dragWindowStart = [0,0];
+        
+        function initApps() {
+                for(i in apps)
+                    document.getElementById("apps").innerHTML += `<div class="thumbnail"onclick="openApp('${i}')"><img src="http://localhost:7200/icon/${apps[i].img}"/><br/><span>${htmlHandle(apps[i].name)}</span></div>`;
+        }
+        
+        function openApp(windowName) {
+            if(apps[windowName]) {
+                let div = document.createElement("div");
+                div.className = "window";
+                div.style = `left:0px;top:0px;z-index:${nextZIndex};`;
+                nextZIndex++;
+                div.innerHTML = `<div class="divHead"onmousedown="windowClick(${nextWindow})"><button onclick="closeApp(${nextWindow})">╳</button><button onclick="refreshApp(${nextWindow})">↻</button><button onclick="openExternally(${nextWindow})">↗</button>${windowName.split("/")[0]} - ${htmlHandle(apps[windowName].name)}</div>`;
+                div.id = nextWindow;
+                let iframe = document.createElement("iframe");
+                iframe.srcdoc = apps[windowName].code;
+                iframe.id = "frame" + nextWindow;
+                iframe.className = "content";
+                div.appendChild(iframe);
+                document.getElementById("windows").appendChild(div);
+                nextWindow++;
+            }
+            show("realdeal");
+        }
+        
+        const closeApp = appId  => document.getElementById(appId).remove();
+        const refreshApp = appId => {let a = document.querySelector(`#frame${appId}`).srcdoc; document.querySelector(`#frame${appId}`).srcdoc = ""; document.querySelector(`#frame${appId}`).srcdoc = a};
+        const openExternally = appId => {let a = window.open(); a.document.write(document.getElementById("frame" + appId).srcdoc)};
+        
+        function windowClick(appId) {
+            document.getElementById(appId).style.zIndex = nextZIndex;
+            nextZIndex++;
+        
+            dragWindow = appId;
+            dragWindowStart = [window.event.clientX - parseInt(document.getElementById(appId).style.left), window.event.clientY - parseInt(document.getElementById(appId).style.top)];
+            document.onmousemove = (evt) => {
+                document.getElementById(dragWindow).style.left = evt.clientX - dragWindowStart[0] + "px";
+                document.getElementById(dragWindow).style.top = evt.clientY - dragWindowStart[1] + "px";
+            };
+            document.onmouseup = () => {
+                boundWindows();
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+        
+        function boundWindows() {
+            for(var i of document.getElementsByClassName("window")) {
+                i.style.top = Math.min(Math.max(0,parseInt(i.style.top)), 0.85 * window.innerHeight) + "px";
+                i.style.left = Math.min(Math.max(0,parseInt(i.style.left)), 0.85 * window.innerWidth) + "px";
+            }
+        }
+        
+        addEventListener("resize", boundWindows);
+        initApps();
+    </script>
+</body>
+</html>
